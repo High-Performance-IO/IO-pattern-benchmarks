@@ -34,3 +34,22 @@ if (LIBURING_FOUND)
 else ()
     message(STATUS "liburing not found: producer_uring and consumer_uring are not built")
 endif ()
+
+
+#####################################
+# ADIOS2 targets (built only when ADIOS2 is installed)
+#####################################
+include(CheckLanguage)
+check_language(C)
+if (CMAKE_C_COMPILER)
+    enable_language(C) # ADIOS2's package asks for it
+endif ()
+find_package(ADIOS2 QUIET)
+if (ADIOS2_FOUND)
+    foreach (name producer consumer prodcons)
+        add_executable(${name}_adios src/${name}_adios.cpp)
+        target_link_libraries(${name}_adios PRIVATE adios2::cxx11)
+    endforeach ()
+else ()
+    message(STATUS "ADIOS2 not found: producer_adios, consumer_adios and prodcons_adios are not built")
+endif ()

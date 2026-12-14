@@ -142,3 +142,27 @@ The launch scripts do not use them yet. A chain by hand:
 ```
 
 Under CAPIO they need `INTERCEPT_ALL_OBJS=1` next to `LD_PRELOAD`: liburing makes the io_uring system calls itself, not through libc, and without this setting CAPIO does not see them.
+
+## ADIOS2 binaries
+
+When ADIOS2 is installed (`-DCMAKE_PREFIX_PATH=ADIOS2_INSTALL`), three more executables are built: **`producer_adios`**, **`consumer_adios`** and **`prodcons_adios`**. Each file of the originals is an SST stream of the same name, sent from the writer's memory to its readers over the network; nothing is written to disk. They take the same options, do the same compute on every `--window` bytes and print the same `IO bytes` line, plus:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--step` | `1048576` | Bytes per ADIOS2 step. A step per 1 KiB window would spend the run on per-step metadata. |
+| `--readers` | `1` | Readers of each output stream. The writer waits for all of them to join. |
+
+A writer queues any number of steps, so a slow reader never blocks it. Only `--pattern streaming` exists. The environment variable `ADIOS_DATA_TRANSPORT` picks SST's data plane (`WAN`, TCP, by default; `UCX` or `RDMA` on InfiniBand) and `ADIOS_INTERFACE` the network of its control messages (for example `ib0`). The writer and the readers of a stream must share a working directory, where SST leaves `<name>.sst` while the stream is open: remove one left by a killed run before the next.
+
+`ADIOS_ENGINE=BP5` sends the streams through the file system instead: the writer adds each step to a directory of the stream's name, which the readers follow while it grows. Remove that directory before the next run.
+
+The launch scripts do not use them. A chain by hand:
+
+```sh
+./build/consumer_adios --size 1048576 --window 4096 &
+./build/producer_adios --size 1048576 --window 4096
+wait
+```
+
+`scripts/build_adios_leonardo.sh` builds ADIOS2 2.10.2 with SST's UCX data plane, and these programs, on CINECA Leonardo.
+
