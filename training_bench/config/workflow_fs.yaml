@@ -1,0 +1,26 @@
+version: "2.0"
+name: ai_train_bench
+
+# Filesystem-backed Capio workflow; use with libcapio_posix_fs.so.
+graph:
+  - train_stream.f32:
+      type: file
+      producers: [preprocess]
+      consumers: [train]
+      streaming:
+        commit: on_close
+        mode: no_update
+      storage:
+        media: fs
+        permanent: true
+
+  - model_stream.f32:
+      type: file
+      producers: [train]
+      consumers: [validate]
+      streaming:
+        commit: on_termination
+        mode: no_update
+      storage:
+        media: fs
+        permanent: true

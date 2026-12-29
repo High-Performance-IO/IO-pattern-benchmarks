@@ -1,0 +1,27 @@
+version: "2.0"
+name: ai_train_bench
+
+# MNIST training workflow: raw IDX dataset lives on disk outside CAPIO_DIR.
+# preprocess streams normalized float32 chunks in memory to train as it reads them;
+# train trains immediately on newly arrived batches while buffering them in RAM for
+# subsequent epochs, and streams live per-epoch model checkpoints to validate.
+graph:
+  - train_stream.f32:
+      type: file
+      producers: [preprocess]
+      consumers: [train]
+      streaming:
+        commit: on_close
+        mode: no_update
+      storage:
+        media: memory
+
+  - model_stream.f32:
+      type: file
+      producers: [train]
+      consumers: [validate]
+      streaming:
+        commit: on_termination
+        mode: no_update
+      storage:
+        media: memory

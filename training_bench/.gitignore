@@ -1,0 +1,27 @@
+# Build artifacts
+build/
+build-*/
+cmake-build-*/
+compile_commands.json
+
+# Downloaded datasets (e.g. scripts/download_dataset.sh -> data/mnist/)
+data/
+*-idx*-ubyte
+*.gz
+*.part
+
+# Benchmark runs, streams, FIFOs, and logs
+run/
+slurm-*.out
+*.log
+*.f32
+*.fifo
+
+# Editor / OS / Python temporary files
+__pycache__/
+*.py[cod]
+.cache/
+.idea/
+.vscode/
+.DS_Store
+*~
